@@ -5,7 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rm -rf zyrox-event && unzip -o zyrox-event.zip
+        with:
+          fetch-depth: 0
+      - name: Rozpakuj najnowszy zip
+        run: |
+          rm -rf zyrox-event
+          for f in $(git log --diff-filter=A --name-only --pretty=format: -- '*.zip' | sed '/^$/d'); do
+            if [ -f "$f" ]; then echo "Biore: $f"; unzip -o "$f"; break; fi
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
