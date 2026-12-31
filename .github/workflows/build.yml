@@ -10,9 +10,12 @@ jobs:
       - name: Rozpakuj najnowszy zip
         run: |
           rm -rf zyrox-event
-          for f in $(git log --diff-filter=A --name-only --pretty=format: -- '*.zip' | sed '/^$/d'); do
+          git log --diff-filter=A --name-only --pretty=format: -- '*.zip' | sed '/^$/d' | while IFS= read -r f; do
             if [ -f "$f" ]; then echo "Biore: $f"; unzip -o "$f"; break; fi
           done
+          if [ ! -d zyrox-event ]; then
+            for f in *.zip; do echo "Biore: $f"; unzip -o "$f"; break; done
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
